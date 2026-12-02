@@ -1,0 +1,1851 @@
+<!doctype html>
+<html lang="id">
+
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport"
+        content="initial-scale=1,user-scalable=no,maximum-scale=1,width=device-width">
+
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+
+    <title>WebGIS Cagar Budaya Kota Magelang</title>
+
+    <!-- QGIS2WEB CSS -->
+    <link rel="stylesheet" href="css/leaflet.css">
+    <link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+    <link rel="stylesheet" href="css/qgis2web.css">
+    <link rel="stylesheet" href="css/fontawesome-all.min.css">
+    <link rel="stylesheet" href="css/leaflet.photon.css">
+    <link rel="stylesheet" href="css/leaflet-measure.css">
+
+    <style>
+
+    /* =====================================================
+       DASAR WEBGIS
+       ===================================================== */
+
+    html,
+    body,
+    #map {
+        width: 100%;
+        height: 100%;
+        padding: 0;
+        margin: 0;
+        font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    body {
+        overflow: hidden;
+        background: #fff5f8;
+    }
+
+
+    /* =====================================================
+       HEADER / JUDUL WEBGIS
+       ===================================================== */
+
+    .webgis-header {
+        position: absolute;
+        z-index: 1000;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+
+        width: min(720px, 75%);
+        padding: 14px 24px;
+
+        background: rgba(255,255,255,0.96);
+        border-radius: 18px;
+
+        border-top: 5px solid #e75480;
+
+        box-shadow:
+            0 4px 18px rgba(160, 80, 110, 0.22);
+
+        text-align: center;
+    }
+
+    .webgis-header h1 {
+        margin: 0;
+
+        color: #a8325b;
+
+        font-size: 23px;
+        font-weight: 700;
+
+        letter-spacing: 0.3px;
+    }
+
+    .webgis-header p {
+        margin: 4px 0 0 0;
+
+        color: #777;
+
+        font-size: 12px;
+    }
+
+
+    /* =====================================================
+       PANEL INFORMASI
+       ===================================================== */
+
+    .info-panel {
+        position: absolute;
+        z-index: 1000;
+
+        left: 15px;
+        bottom: 25px;
+
+        width: 245px;
+
+        background: rgba(255,255,255,0.95);
+
+        border-radius: 16px;
+
+        box-shadow:
+            0 4px 18px rgba(120,70,90,0.20);
+
+        overflow: hidden;
+    }
+
+    .info-title {
+        padding: 11px 15px;
+
+        background: linear-gradient(
+            135deg,
+            #e75480,
+            #f48fb1
+        );
+
+        color: white;
+
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .info-content {
+        padding: 12px 15px;
+
+        color: #555;
+
+        font-size: 11px;
+        line-height: 1.6;
+    }
+
+    .info-content strong {
+        color: #a8325b;
+    }
+
+
+    /* =====================================================
+       LEGENDA TAMBAHAN
+       ===================================================== */
+
+    .custom-legend {
+        position: absolute;
+
+        z-index: 1000;
+
+        right: 15px;
+        bottom: 25px;
+
+        width: 210px;
+
+        background: rgba(255,255,255,0.96);
+
+        border-radius: 16px;
+
+        box-shadow:
+            0 4px 18px rgba(120,70,90,0.20);
+
+        overflow: hidden;
+    }
+
+    .legend-title {
+        padding: 10px 14px;
+
+        background: #f48fb1;
+
+        color: white;
+
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .legend-item {
+        display: flex;
+
+        align-items: center;
+
+        padding: 7px 13px;
+
+        color: #555;
+
+        font-size: 11px;
+    }
+
+    .legend-symbol {
+        width: 14px;
+        height: 14px;
+
+        margin-right: 9px;
+
+        border-radius: 50%;
+
+        border: 1px solid #555;
+    }
+
+    .legend-line {
+        width: 22px;
+        height: 4px;
+
+        margin-right: 9px;
+
+        border-radius: 3px;
+    }
+
+    .legend-area {
+        width: 20px;
+        height: 13px;
+
+        margin-right: 9px;
+
+        border: 1px solid #777;
+
+        background: rgba(255,172,169,0.8);
+    }
+
+
+    /* =====================================================
+       POPUP
+       ===================================================== */
+
+    .leaflet-popup-content-wrapper {
+        border-radius: 14px;
+
+        box-shadow:
+            0 5px 20px rgba(120,70,90,0.25);
+    }
+
+    .leaflet-popup-tip {
+        background: white;
+    }
+
+    .leaflet-popup-content {
+        margin: 12px 15px;
+
+        min-width: 230px;
+
+        font-family: "Segoe UI", Arial, sans-serif;
+
+        font-size: 12px;
+    }
+
+    .leaflet-popup-content table {
+        border-collapse: collapse;
+
+        width: 100%;
+    }
+
+    .leaflet-popup-content th {
+        color: #a8325b;
+
+        text-align: left;
+
+        padding: 5px 7px;
+
+        border-bottom: 1px solid #f4d5df;
+
+        font-weight: 600;
+    }
+
+    .leaflet-popup-content td {
+        color: #555;
+
+        padding: 5px 7px;
+
+        border-bottom: 1px solid #f7e5eb;
+    }
+
+
+    /* =====================================================
+       LEAFLET CONTROL
+       ===================================================== */
+
+    .leaflet-control-zoom a {
+        color: #a8325b !important;
+
+        background: rgba(255,255,255,0.95) !important;
+
+        border-color: #f1b4c7 !important;
+    }
+
+    .leaflet-control-zoom a:hover {
+        background: #ffe5ee !important;
+    }
+
+
+    /* =====================================================
+       PANEL LAYER
+       ===================================================== */
+
+    .leaflet-control-layers {
+        border: none !important;
+
+        border-radius: 14px !important;
+
+        box-shadow:
+            0 4px 18px rgba(120,70,90,0.20) !important;
+
+        overflow: hidden;
+    }
+
+    .leaflet-control-layers-expanded {
+        background: rgba(255,255,255,0.96) !important;
+    }
+
+
+    /* =====================================================
+       SCALE BAR
+       ===================================================== */
+
+    .leaflet-control-scale-line {
+        background: rgba(255,255,255,0.85);
+
+        color: #8d3152;
+
+        border-color: #a8325b;
+
+        font-size: 10px;
+    }
+
+
+    /* =====================================================
+       CREDIT
+       ===================================================== */
+
+    .map-credit {
+        position: absolute;
+
+        z-index: 999;
+
+        right: 10px;
+        top: 10px;
+
+        font-size: 9px;
+
+        color: #777;
+
+        background: rgba(255,255,255,0.8);
+
+        padding: 4px 7px;
+
+        border-radius: 6px;
+    }
+
+    </style>
+</head>
+
+
+<body>
+
+<!-- =====================================================
+     HEADER
+     ===================================================== -->
+
+<div class="webgis-header">
+
+    <h1>
+        WEBGIS CAGAR BUDAYA KOTA MAGELANG
+    </h1>
+
+    <p>
+        Persebaran Cagar Budaya, Zona Pelindungan, Jaringan Jalan,
+        dan Batas Administrasi
+    </p>
+
+</div>
+
+
+<!-- =====================================================
+     PETA
+     ===================================================== -->
+
+<div id="map"></div>
+
+
+<!-- =====================================================
+     PANEL INFORMASI
+     ===================================================== -->
+
+<div class="info-panel">
+
+    <div class="info-title">
+        <i class="fas fa-landmark"></i>
+        Informasi WebGIS
+    </div>
+
+    <div class="info-content">
+
+        <strong>WebGIS Cagar Budaya Kota Magelang</strong>
+
+        <br><br>
+
+        Peta interaktif ini menampilkan persebaran
+        objek cagar budaya beserta informasi pendukungnya.
+
+        <br><br>
+
+        <strong>Petunjuk:</strong><br>
+
+        • Klik titik cagar budaya untuk melihat informasi.<br>
+        • Gunakan panel layer untuk mengatur tampilan data.<br>
+        • Gunakan alat ukur untuk mengukur jarak pada peta.
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     LEGENDA
+     ===================================================== -->
+
+<div class="custom-legend">
+
+    <div class="legend-title">
+        <i class="fas fa-map"></i>
+        Legenda
+    </div>
+
+    <div class="legend-item">
+
+        <span
+            class="legend-symbol"
+            style="background:#ff0600;">
+        </span>
+
+        Bangunan
+
+    </div>
+
+
+    <div class="legend-item">
+
+        <span
+            class="legend-symbol"
+            style="background:#ffc035;">
+        </span>
+
+        Kawasan
+
+    </div>
+
+
+    <div class="legend-item">
+
+        <span
+            class="legend-symbol"
+            style="background:#2181ff;">
+        </span>
+
+        Situs
+
+    </div>
+
+
+    <div class="legend-item">
+
+        <span
+            class="legend-symbol"
+            style="background:#00f111;">
+        </span>
+
+        Struktur
+
+    </div>
+
+
+    <div class="legend-item">
+
+        <span
+            class="legend-area">
+        </span>
+
+        Batas Kecamatan
+
+    </div>
+
+
+    <div class="legend-item">
+
+        <span
+            class="legend-line"
+            style="background:#858585;">
+        </span>
+
+        Jaringan Jalan
+
+    </div>
+
+</div>
+
+
+<div class="map-credit">
+    WebGIS Cagar Budaya • QGIS2Web
+</div>
+
+
+<!-- =====================================================
+     JAVASCRIPT QGIS2WEB
+     ===================================================== -->
+
+<script src="js/qgis2web_expressions.js"></script>
+<script src="js/leaflet.js"></script>
+<script src="js/L.Control.Layers.Tree.min.js"></script>
+<script src="js/leaflet.rotatedMarker.js"></script>
+<script src="js/leaflet.pattern.js"></script>
+<script src="js/leaflet-hash.js"></script>
+<script src="js/Autolinker.min.js"></script>
+<script src="js/rbush.min.js"></script>
+<script src="js/labelgun.min.js"></script>
+<script src="js/labels.js"></script>
+<script src="js/leaflet.photon.js"></script>
+<script src="js/leaflet-measure.js"></script>
+
+
+<!-- =====================================================
+     DATA
+     ===================================================== -->
+
+<script src="data/BatasKecamatan_1.js"></script>
+<script src="data/ZonaCagarBudaya_2.js"></script>
+<script src="data/JaringanJalan_3.js"></script>
+<script src="data/CagarBudaya_4.js"></script>
+
+
+<script>
+
+/* =====================================================
+   HIGHLIGHT
+   ===================================================== */
+
+var highlightLayer;
+
+function highlightFeature(e) {
+
+    highlightLayer = e.target;
+
+    if (
+        e.target.feature.geometry.type === 'LineString' ||
+        e.target.feature.geometry.type === 'MultiLineString'
+    ) {
+
+        highlightLayer.setStyle({
+            color: '#e75480',
+            weight: 4
+        });
+
+    } else {
+
+        highlightLayer.setStyle({
+            fillColor: '#ffb6c9',
+            fillOpacity: 0.85,
+            weight: 3
+        });
+
+    }
+}
+
+
+/* =====================================================
+   PETA UTAMA
+   ===================================================== */
+
+var map = L.map('map', {
+
+    zoomControl: false,
+
+    maxZoom: 28,
+
+    minZoom: 1
+
+}).fitBounds([
+    [-7.508592779702757,110.1569688803268],
+    [-7.428566391278172,110.26993752427752]
+]);
+
+
+/* HASH */
+
+var hash = new L.Hash(map);
+
+
+/* ATRIBUTION */
+
+map.attributionControl.setPrefix(
+    '<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> · ' +
+    '<a href="https://leafletjs.com">Leaflet</a> · ' +
+    '<a href="https://qgis.org">QGIS</a>'
+);
+
+
+var autolinker = new Autolinker({
+    truncate: {
+        length: 30,
+        location: 'smart'
+    }
+});
+
+
+/* =====================================================
+   POPUP UTILITY
+   ===================================================== */
+
+function removeEmptyRowsFromPopupContent(content, feature) {
+
+    var tempDiv = document.createElement('div');
+
+    tempDiv.innerHTML = content;
+
+    var rows = tempDiv.querySelectorAll('tr');
+
+    for (var i = 0; i < rows.length; i++) {
+
+        var td = rows[i].querySelector('td.visible-with-data');
+
+        var key = td ? td.id : '';
+
+        if (
+            td &&
+            td.classList.contains('visible-with-data') &&
+            feature.properties[key] == null
+        ) {
+
+            rows[i].parentNode.removeChild(rows[i]);
+
+        }
+
+    }
+
+    return tempDiv.innerHTML;
+}
+
+
+function addClassToPopupIfMedia(content, popup) {
+
+    var tempDiv = document.createElement('div');
+
+    tempDiv.innerHTML = content;
+
+    popup._contentNode.classList.remove('media');
+
+}
+
+
+/* =====================================================
+   ZOOM CONTROL
+   ===================================================== */
+
+var zoomControl = L.control.zoom({
+
+    position: 'topleft'
+
+}).addTo(map);
+
+
+/* =====================================================
+   SCALE
+   ===================================================== */
+
+L.control.scale({
+
+    position: 'bottomleft',
+
+    imperial: false
+
+}).addTo(map);
+
+
+/* =====================================================
+   MEASURE
+   ===================================================== */
+
+var measureControl = new L.Control.Measure({
+
+    position: 'topleft',
+
+    primaryLengthUnit: 'meters',
+
+    secondaryLengthUnit: 'kilometers',
+
+    primaryAreaUnit: 'sqmeters',
+
+    secondaryAreaUnit: 'hectares'
+
+});
+
+measureControl.addTo(map);
+
+
+document.getElementsByClassName(
+    'leaflet-control-measure-toggle'
+)[0].innerHTML = '';
+
+
+document.getElementsByClassName(
+    'leaflet-control-measure-toggle'
+)[0].className += ' fas fa-ruler';
+
+
+/* =====================================================
+   BASEMAP
+   ===================================================== */
+
+map.createPane('pane_ESRITopo_0');
+
+map.getPane('pane_ESRITopo_0').style.zIndex = 400;
+
+
+var layer_ESRITopo_0 = L.tileLayer(
+
+    'https://services.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+
+    {
+
+        pane: 'pane_ESRITopo_0',
+
+        opacity: 1.0,
+
+        attribution: '',
+
+        minZoom: 1,
+
+        maxZoom: 28,
+
+        minNativeZoom: 0,
+
+        maxNativeZoom: 20
+
+    }
+
+);
+
+
+map.addLayer(layer_ESRITopo_0);
+
+
+/* =====================================================
+   BATAS KECAMATAN
+   ===================================================== */
+
+function pop_BatasKecamatan_1(feature, layer) {
+
+    layer.on({
+
+        mouseout: function(e) {
+
+            for (var i in e.target._eventParents) {
+
+                if (
+                    typeof e.target._eventParents[i].resetStyle === 'function'
+                ) {
+
+                    e.target._eventParents[i].resetStyle(e.target);
+
+                }
+
+            }
+
+        },
+
+        mouseover: highlightFeature
+
+    });
+
+
+    var popupContent =
+
+        '<table>' +
+
+        '<tr>' +
+
+        '<th>Nama Kecamatan</th>' +
+
+        '<td>' +
+
+        (
+            feature.properties['WADMKC'] !== null
+            ?
+            autolinker.link(
+                String(
+                    feature.properties['WADMKC']
+                )
+            )
+            :
+            ''
+        ) +
+
+        '</td>' +
+
+        '</tr>' +
+
+        '</table>';
+
+
+    var content =
+        removeEmptyRowsFromPopupContent(
+            popupContent,
+            feature
+        );
+
+
+    layer.bindPopup(
+
+        content,
+
+        {
+            maxHeight: 400
+        }
+
+    );
+
+}
+
+
+/* STYLE BATAS KECAMATAN */
+
+function style_BatasKecamatan_1_0() {
+
+    return {
+
+        pane: 'pane_BatasKecamatan_1',
+
+        opacity: 1,
+
+        color: '#8f3152',
+
+        dashArray: '10,3,4,3,4,3',
+
+        lineCap: 'butt',
+
+        lineJoin: 'miter',
+
+        weight: 2.0,
+
+        fill: true,
+
+        fillOpacity: 0.55,
+
+        /* PINK TETAP ADA */
+
+        fillColor: '#ffaca9',
+
+        interactive: true
+
+    };
+
+}
+
+
+map.createPane('pane_BatasKecamatan_1');
+
+map.getPane(
+    'pane_BatasKecamatan_1'
+).style.zIndex = 401;
+
+
+var layer_BatasKecamatan_1 =
+
+    new L.geoJson(
+
+        json_BatasKecamatan_1,
+
+        {
+
+            attribution: '',
+
+            interactive: true,
+
+            dataVar:
+                'json_BatasKecamatan_1',
+
+            layerName:
+                'layer_BatasKecamatan_1',
+
+            pane:
+                'pane_BatasKecamatan_1',
+
+            onEachFeature:
+                pop_BatasKecamatan_1,
+
+            style:
+                style_BatasKecamatan_1_0
+
+        }
+
+    );
+
+
+map.addLayer(layer_BatasKecamatan_1);
+
+
+/* =====================================================
+   ZONA CAGAR BUDAYA
+   ===================================================== */
+
+function pop_ZonaCagarBudaya_2(feature, layer) {
+
+    layer.on({
+
+        mouseout: function(e) {
+
+            for (var i in e.target._eventParents) {
+
+                if (
+                    typeof e.target._eventParents[i].resetStyle === 'function'
+                ) {
+
+                    e.target._eventParents[i].resetStyle(e.target);
+
+                }
+
+            }
+
+        },
+
+        mouseover: highlightFeature
+
+    });
+
+
+    var popupContent =
+
+        '<table>' +
+
+        '<tr>' +
+
+        '<th>Keterangan</th>' +
+
+        '<td>' +
+
+        (
+            feature.properties['keterangan'] !== null
+            ?
+            String(
+                feature.properties['keterangan']
+            )
+            :
+            ''
+        ) +
+
+        '</td>' +
+
+        '</tr>' +
+
+
+        '<tr>' +
+
+        '<th>Zona Cagar Budaya</th>' +
+
+        '<td>' +
+
+        (
+            feature.properties['Cagar'] !== null
+            ?
+            String(
+                feature.properties['Cagar']
+            )
+            :
+            ''
+        ) +
+
+        '</td>' +
+
+        '</tr>' +
+
+        '</table>';
+
+
+    layer.bindPopup(
+
+        removeEmptyRowsFromPopupContent(
+            popupContent,
+            feature
+        ),
+
+        {
+            maxHeight: 400
+        }
+
+    );
+
+}
+
+
+function style_ZonaCagarBudaya_2_0() {
+
+    return {
+
+        pane: 'pane_ZonaCagarBudaya_2',
+
+        opacity: 1,
+
+        color: '#a8325b',
+
+        dashArray: '7,4',
+
+        lineCap: 'round',
+
+        lineJoin: 'round',
+
+        weight: 2,
+
+        fill: true,
+
+        fillOpacity: 0.30,
+
+        fillColor: '#f48fb1',
+
+        interactive: true
+
+    };
+
+}
+
+
+map.createPane('pane_ZonaCagarBudaya_2');
+
+map.getPane(
+    'pane_ZonaCagarBudaya_2'
+).style.zIndex = 402;
+
+
+var layer_ZonaCagarBudaya_2 =
+
+    new L.geoJson(
+
+        json_ZonaCagarBudaya_2,
+
+        {
+
+            attribution: '',
+
+            interactive: true,
+
+            dataVar:
+                'json_ZonaCagarBudaya_2',
+
+            layerName:
+                'layer_ZonaCagarBudaya_2',
+
+            pane:
+                'pane_ZonaCagarBudaya_2',
+
+            onEachFeature:
+                pop_ZonaCagarBudaya_2,
+
+            style:
+                style_ZonaCagarBudaya_2_0
+
+        }
+
+    );
+
+
+map.addLayer(layer_ZonaCagarBudaya_2);
+
+
+/* =====================================================
+   JARINGAN JALAN
+   ===================================================== */
+
+function pop_JaringanJalan_3(feature, layer) {
+
+    layer.on({
+
+        mouseout: function(e) {
+
+            for (var i in e.target._eventParents) {
+
+                if (
+                    typeof e.target._eventParents[i].resetStyle === 'function'
+                ) {
+
+                    e.target._eventParents[i].resetStyle(e.target);
+
+                }
+
+            }
+
+        },
+
+        mouseover: highlightFeature
+
+    });
+
+
+    var popupContent =
+
+        '<table>' +
+
+        '<tr>' +
+
+        '<th>Tipe Jalan</th>' +
+
+        '<td>' +
+
+        (
+            feature.properties['Tipe Jalan'] !== null
+            ?
+            String(
+                feature.properties['Tipe Jalan']
+            )
+            :
+            ''
+        ) +
+
+        '</td>' +
+
+        '</tr>' +
+
+
+        '<tr>' +
+
+        '<th>Panjang Jalan</th>' +
+
+        '<td>' +
+
+        (
+            feature.properties['Pnjang jln'] !== null
+            ?
+            String(
+                feature.properties['Pnjang jln']
+            )
+            :
+            ''
+        ) +
+
+        '</td>' +
+
+        '</tr>' +
+
+        '</table>';
+
+
+    layer.bindPopup(
+
+        popupContent,
+
+        {
+            maxHeight: 400
+        }
+
+    );
+
+}
+
+
+function style_JaringanJalan_3_0() {
+
+    return {
+
+        pane: 'pane_JaringanJalan_3',
+
+        opacity: 1,
+
+        color: '#b06a88',
+
+        dashArray: '',
+
+        lineCap: 'round',
+
+        lineJoin: 'round',
+
+        weight: 2,
+
+        fillOpacity: 0,
+
+        interactive: true
+
+    };
+
+}
+
+
+map.createPane('pane_JaringanJalan_3');
+
+map.getPane(
+    'pane_JaringanJalan_3'
+).style.zIndex = 403;
+
+
+var layer_JaringanJalan_3 =
+
+    new L.geoJson(
+
+        json_JaringanJalan_3,
+
+        {
+
+            attribution: '',
+
+            interactive: true,
+
+            dataVar:
+                'json_JaringanJalan_3',
+
+            layerName:
+                'layer_JaringanJalan_3',
+
+            pane:
+                'pane_JaringanJalan_3',
+
+            onEachFeature:
+                pop_JaringanJalan_3,
+
+            style:
+                style_JaringanJalan_3_0
+
+        }
+
+    );
+
+
+map.addLayer(layer_JaringanJalan_3);
+
+
+/* =====================================================
+   CAGAR BUDAYA
+   ===================================================== */
+
+function pop_CagarBudaya_4(feature, layer) {
+
+    layer.on({
+
+        mouseout: function(e) {
+
+            for (var i in e.target._eventParents) {
+
+                if (
+                    typeof e.target._eventParents[i].resetStyle === 'function'
+                ) {
+
+                    e.target._eventParents[i].resetStyle(e.target);
+
+                }
+
+            }
+
+        },
+
+        mouseover: highlightFeature
+
+    });
+
+
+    var popupContent =
+
+        '<div style="text-align:center;">' +
+
+        '<div style="' +
+        'font-size:16px;' +
+        'font-weight:700;' +
+        'color:#a8325b;' +
+        'margin-bottom:10px;' +
+        '">' +
+
+        (
+            feature.properties['nama_cagar'] !== null
+            ?
+            String(
+                feature.properties['nama_cagar']
+            )
+            :
+            'Cagar Budaya'
+        ) +
+
+        '</div>' +
+
+        '</div>' +
+
+
+        '<table>' +
+
+
+        '<tr>' +
+        '<th>Kecamatan</th>' +
+        '<td>' +
+        (
+            feature.properties['Kecamatan'] !== null
+            ?
+            String(feature.properties['Kecamatan'])
+            :
+            ''
+        ) +
+        '</td>' +
+        '</tr>' +
+
+
+        '<tr>' +
+        '<th>Jenis Objek</th>' +
+        '<td>' +
+        (
+            feature.properties['Jenis Objek'] !== null
+            ?
+            String(feature.properties['Jenis Objek'])
+            :
+            ''
+        ) +
+        '</td>' +
+        '</tr>' +
+
+
+        '<tr>' +
+        '<th>Periode</th>' +
+        '<td>' +
+        (
+            feature.properties['Periode'] !== null
+            ?
+            String(feature.properties['Periode'])
+            :
+            ''
+        ) +
+        '</td>' +
+        '</tr>' +
+
+
+        '<tr>' +
+        '<th>Fungsi Sekarang</th>' +
+        '<td>' +
+        (
+            feature.properties['Fungsi Sekarang'] !== null
+            ?
+            String(feature.properties['Fungsi Sekarang'])
+            :
+            ''
+        ) +
+        '</td>' +
+        '</tr>' +
+
+
+        '<tr>' +
+        '<th>Status Kunjungan</th>' +
+        '<td>' +
+        (
+            feature.properties['Status Kunjungan'] !== null
+            ?
+            String(feature.properties['Status Kunjungan'])
+            :
+            ''
+        ) +
+        '</td>' +
+        '</tr>' +
+
+
+        '<tr>' +
+        '<th>Status Pelestarian</th>' +
+        '<td>' +
+        (
+            feature.properties['Status Pelestarian'] !== null
+            ?
+            String(feature.properties['Status Pelestarian'])
+            :
+            ''
+        ) +
+        '</td>' +
+        '</tr>' +
+
+
+        '<tr>' +
+        '<th>Sumber</th>' +
+        '<td>' +
+        (
+            feature.properties['Sumber'] !== null
+            ?
+            String(feature.properties['Sumber'])
+            :
+            ''
+        ) +
+        '</td>' +
+        '</tr>' +
+
+
+        '</table>';
+
+
+    layer.bindPopup(
+
+        removeEmptyRowsFromPopupContent(
+            popupContent,
+            feature
+        ),
+
+        {
+            maxHeight: 400
+        }
+
+    );
+
+}
+
+
+/* =====================================================
+   SIMBOLOGI CAGAR BUDAYA
+   ===================================================== */
+
+function style_CagarBudaya_4_0(feature) {
+
+    switch (
+        String(
+            feature.properties[
+                'atribut_cagar_budaya_magelang_jenis_obj'
+            ]
+        )
+    ) {
+
+
+        case 'Bangunan':
+
+            return {
+
+                pane: 'pane_CagarBudaya_4',
+
+                radius: 8,
+
+                opacity: 1,
+
+                color: '#8b0000',
+
+                weight: 1.5,
+
+                fill: true,
+
+                fillOpacity: 1,
+
+                fillColor: '#ff0600',
+
+                interactive: true
+
+            };
+
+
+        case 'Kawasan':
+
+            return {
+
+                pane: 'pane_CagarBudaya_4',
+
+                radius: 8,
+
+                opacity: 1,
+
+                color: '#9a6500',
+
+                weight: 1.5,
+
+                fill: true,
+
+                fillOpacity: 1,
+
+                fillColor: '#ffc035',
+
+                interactive: true
+
+            };
+
+
+        case 'Situs':
+
+            return {
+
+                pane: 'pane_CagarBudaya_4',
+
+                radius: 8,
+
+                opacity: 1,
+
+                color: '#174e9b',
+
+                weight: 1.5,
+
+                fill: true,
+
+                fillOpacity: 1,
+
+                fillColor: '#2181ff',
+
+                interactive: true
+
+            };
+
+
+        case 'Struktur':
+
+            return {
+
+                pane: 'pane_CagarBudaya_4',
+
+                radius: 8,
+
+                opacity: 1,
+
+                color: '#087c12',
+
+                weight: 1.5,
+
+                fill: true,
+
+                fillOpacity: 1,
+
+                fillColor: '#00f111',
+
+                interactive: true
+
+            };
+
+    }
+
+}
+
+
+map.createPane('pane_CagarBudaya_4');
+
+map.getPane(
+    'pane_CagarBudaya_4'
+).style.zIndex = 404;
+
+
+var layer_CagarBudaya_4 =
+
+    new L.geoJson(
+
+        json_CagarBudaya_4,
+
+        {
+
+            attribution: '',
+
+            interactive: true,
+
+            dataVar:
+                'json_CagarBudaya_4',
+
+            layerName:
+                'layer_CagarBudaya_4',
+
+            pane:
+                'pane_CagarBudaya_4',
+
+            onEachFeature:
+                pop_CagarBudaya_4,
+
+            pointToLayer:
+                function(feature, latlng) {
+
+                    return L.circleMarker(
+
+                        latlng,
+
+                        style_CagarBudaya_4_0(feature)
+
+                    );
+
+                }
+
+        }
+
+    );
+
+
+map.addLayer(layer_CagarBudaya_4);
+
+
+/* =====================================================
+   LABEL NAMA CAGAR BUDAYA
+   ===================================================== */
+
+var labels = [];
+
+var totalMarkers = 0;
+
+var i = 0;
+
+
+layer_CagarBudaya_4.eachLayer(
+
+    function(layer) {
+
+        var nama =
+            layer.feature.properties['nama_cagar'];
+
+
+        if (nama !== null && nama !== undefined) {
+
+            layer.bindTooltip(
+
+                '<div style="' +
+
+                'color:#7d2948;' +
+
+                'font-size:10pt;' +
+
+                'font-weight:600;' +
+
+                'font-family:Segoe UI,Arial,sans-serif;' +
+
+                'background:rgba(255,255,255,0.80);' +
+
+                'padding:2px 5px;' +
+
+                'border-radius:4px;' +
+
+                'border:1px solid #f2b8ca;' +
+
+                '">' +
+
+                nama +
+
+                '</div>',
+
+                {
+
+                    permanent: true,
+
+                    direction: 'top',
+
+                    offset: [0, -10],
+
+                    className: 'css_CagarBudaya_4'
+
+                }
+
+            );
+
+        }
+
+
+        labels.push(layer);
+
+        totalMarkers++;
+
+        layer.added = true;
+
+        addLabel(layer, i);
+
+        i++;
+
+    }
+
+);
+
+
+resetLabels([layer_CagarBudaya_4]);
+
+
+map.on(
+
+    "zoomend",
+
+    function() {
+
+        resetLabels(
+            [layer_CagarBudaya_4]
+        );
+
+    }
+
+);
+
+
+map.on(
+
+    "layeradd",
+
+    function() {
+
+        resetLabels(
+            [layer_CagarBudaya_4]
+        );
+
+    }
+
+);
+
+
+map.on(
+
+    "layerremove",
+
+    function() {
+
+        resetLabels(
+            [layer_CagarBudaya_4]
+        );
+
+    }
+
+);
+
+
+/* =====================================================
+   LAYER CONTROL
+   ===================================================== */
+
+var overlaysTree = [
+
+    {
+
+        label:
+
+        'Cagar Budaya<br>' +
+
+        '<table>' +
+
+        '<tr>' +
+
+        '<td><span style="' +
+        'display:inline-block;' +
+        'width:12px;' +
+        'height:12px;' +
+        'background:#ff0600;' +
+        'border-radius:50%;' +
+        '"></span></td>' +
+
+        '<td>Bangunan</td>' +
+
+        '</tr>' +
+
+
+        '<tr>' +
+
+        '<td><span style="' +
+        'display:inline-block;' +
+        'width:12px;' +
+        'height:12px;' +
+        'background:#ffc035;' +
+        'border-radius:50%;' +
+        '"></span></td>' +
+
+        '<td>Kawasan</td>' +
+
+        '</tr>' +
+
+
+        '<tr>' +
+
+        '<td><span style="' +
+        'display:inline-block;' +
+        'width:12px;' +
+        'height:12px;' +
+        'background:#2181ff;' +
+        'border-radius:50%;' +
+        '"></span></td>' +
+
+        '<td>Situs</td>' +
+
+        '</tr>' +
+
+
+        '<tr>' +
+
+        '<td><span style="' +
+        'display:inline-block;' +
+        'width:12px;' +
+        'height:12px;' +
+        'background:#00f111;' +
+        'border-radius:50%;' +
+        '"></span></td>' +
+
+        '<td>Struktur</td>' +
+
+        '</tr>' +
+
+        '</table>',
+
+        layer:
+            layer_CagarBudaya_4
+
+    },
+
+
+    {
+
+        label:
+            'Jaringan Jalan',
+
+        layer:
+            layer_JaringanJalan_3
+
+    },
+
+
+    {
+
+        label:
+            'Zona Cagar Budaya',
+
+        layer:
+            layer_ZonaCagarBudaya_2
+
+    },
+
+
+    {
+
+        label:
+            'Batas Kecamatan',
+
+        layer:
+            layer_BatasKecamatan_1
+
+    },
+
+
+    {
+
+        label:
+            'ESRI Topo',
+
+        layer:
+            layer_ESRITopo_0
+
+    }
+
+];
+
+
+var lay =
+
+    L.control.layers.tree(
+
+        null,
+
+        overlaysTree,
+
+        {
+
+            collapsed: false
+
+        }
+
+    );
+
+
+lay.addTo(map);
+
+
+/* =====================================================
+   DEFAULT VIEW
+   ===================================================== */
+
+map.setZoom(
+    map.getZoom()
+);
+
+</script>
+
+</body>
+</html>
